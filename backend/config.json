@@ -1,0 +1,22 @@
+{
+  "linkedin": "https://www.linkedin.com/in/ayush-h-541948252/",
+  "chrome_profile_path": "/home/argus/.config/google-chrome/Profile 1",
+  "chrome_user_data_dir": "/home/argus/.config/google-chrome",
+  "chrome_profile_name": "Profile 1",
+  "gmail_address": "ayushhdev66@gmail.com",
+  "min_salary_lakhs": 10.0,
+  "target_salary_lakhs": 15.0,
+  "work_authorization": "India",
+  "preferred_work_mode": "remote",
+  "platforms": [
+    "linkedin",
+    "wellfound",
+    "indeed",
+    "foundit",
+    "weworkremotely",
+    "flexjobs",
+    "remote.co"
+  ],
+  "github": "https://github.com/argus-66/",
+  "recruiter_email_enabled": false
+}
