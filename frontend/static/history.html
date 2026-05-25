@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AutoApply — History</title>
+  <style>
+    :root {
+      --bg0: #040816;
+      --bg1: #0d1426;
+      --panel: rgba(12, 18, 32, 0.92);
+      --line: rgba(255,255,255,0.08);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(34,211,238,0.18), transparent 26%),
+        radial-gradient(circle at top right, rgba(139,92,246,0.16), transparent 24%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 60%, #070b14 100%);
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); letter-spacing: -0.04em; }
+    .brand p { margin: 6px 0 0; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, select {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover, select:hover { background: rgba(255,255,255,0.07); }
+    .primary { background: linear-gradient(180deg, rgba(34,211,238,1), rgba(6,182,212,1)); color: #07121c; border-color: transparent; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.36);
+      backdrop-filter: blur(14px);
+      margin-bottom: 18px;
+    }
+    .panel-header { display:flex; justify-content: space-between; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .statusline { min-height: 20px; color: #93c5fd; margin-top: 10px; }
+    .toolbar { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .table-wrap { overflow:auto; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); }
+    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    thead th {
+      text-align: left;
+      padding: 14px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .job-title { font-weight: 800; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(34,211,238,0.12);
+      color: #a5f3fc;
+      border: 1px solid rgba(34,211,238,0.22);
+      margin: 4px 4px 0 0;
+    }
+    .pill.good { background: rgba(34,197,94,0.12); color: #bbf7d0; border-color: rgba(34,197,94,0.22); }
+    .pill.warn { background: rgba(245,158,11,0.12); color: #fde68a; border-color: rgba(245,158,11,0.22); }
+    .pill.danger { background: rgba(244,63,94,0.12); color: #fecdd3; border-color: rgba(244,63,94,0.22); }
+    .pill.gray { background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: rgba(148,163,184,0.22); }
+    .meta { display:flex; flex-wrap: wrap; gap: 6px; }
+    .score { font-weight: 800; }
+    .event-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      display: none;
+    }
+    .event-item { padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .event-item:first-child { border-top: 0; }
+    .event-top { display:flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .event-type { font-weight: 800; }
+    .event-time { color: var(--muted); font-size: 12px; }
+    .event-msg { color: #cbd5e1; font-size: 13px; margin-top: 4px; }
+    .status-select { width: 100%; min-width: 160px; }
+    .tiny { font-size: 12px; }
+    .toast-stack { position: fixed; top: 16px; right: 16px; display: grid; gap: 10px; z-index: 5000; pointer-events: none; }
+    .toast { padding: 12px 14px; background: rgba(4,8,18,0.96); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; box-shadow: 0 16px 30px rgba(0,0,0,0.28); }
+    .spinner { width: 14px; height: 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.18); border-top-color: #fff; animation: spin .8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) {
+      .page { padding: 16px; }
+      .panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <div class="pill">AutoApply</div>
+        <h1>Job history</h1>
+        <p>Table view for every job. Use the status column to move items into interview, rejected, offer, or follow-up.</p>
+      </div>
+      <div class="btn-row">
+        <button id="backBtn">Back to dashboard</button>
+        <button id="refreshBtn" class="primary">Refresh</button>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="hint">Applied jobs, interviews, and rejections all live here. The active pipeline stays on the main dashboard.</div>
+        </div>
+      </div>
+      <div id="statusLine" class="statusline"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">Job</th>
+              <th style="width: 15%">Company</th>
+              <th style="width: 12%">Resume</th>
+              <th style="width: 10%">Score</th>
+              <th style="width: 12%">Applied</th>
+              <th style="width: 14%">Updated</th>
+              <th style="width: 12%">Events</th>
+              <th style="width: 13%">Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="8" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toasts"></div>
+
+  <script>
+    const API = 'http://127.0.0.1:8000/api'
+    const historyBody = document.getElementById('historyBody')
+    const statusLine = document.getElementById('statusLine')
+    const toasts = document.getElementById('toasts')
+    const refreshBtn = document.getElementById('refreshBtn')
+    const backBtn = document.getElementById('backBtn')
+    const STATUS_OPTIONS = ['applied', 'interview', 'rejected', 'offer', 'follow_up', 'withdrawn', 'queued', 'scored', 'discovered', 'applying']
+    let currentJobs = []
+
+    function toast(message, timeout = 2800) {
+      const el = document.createElement('div')
+      el.className = 'toast'
+      el.textContent = message
+      toasts.appendChild(el)
+      setTimeout(() => el.remove(), timeout)
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+    }
+
+    async function fetchJSON(url, options) {
+      const response = await fetch(url, options)
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(payload.detail || response.statusText || 'Request failed')
+      }
+      return payload
+    }
+
+    function statusClass(status) {
+      const normalized = String(status || '').toLowerCase()
+      if (normalized === 'applied' || normalized === 'interview' || normalized === 'offer') return 'good'
+      if (normalized === 'rejected' || normalized === 'withdrawn') return 'danger'
+      if (normalized === 'queued' || normalized === 'scored' || normalized === 'applying') return 'warn'
+      return 'gray'
+    }
+
+    function getResumeLabel(job) {
+      const parts = []
+      if (job.resume_name) parts.push(job.resume_name)
+      if (job.resume_tags && job.resume_tags.length) parts.push(job.resume_tags.join(', '))
+      return parts.join(' • ')
+    }
+
+    async function updateJobStatus(jobId, nextStatus) {
+      await fetchJSON(`${API}/jobs/${jobId}/status`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      })
+    }
+
+    async function loadJobs() {
+      statusLine.textContent = 'Loading job history...'
+      historyBody.innerHTML = '<tr><td colspan="8" class="muted">Loading...</td></tr>'
+      try {
+        const payload = await fetchJSON(`${API}/jobs/list?limit=200`)
+        currentJobs = (payload.jobs || []).filter((job) => String(job.status || '').toLowerCase() === 'applied')
+        renderTable()
+        statusLine.textContent = `Loaded ${currentJobs.length} applied jobs`
+      } catch (error) {
+        historyBody.innerHTML = `<tr><td colspan="8" class="muted">${escapeHtml(error.message)}</td></tr>`
+        statusLine.textContent = 'Unable to load history'
+      }
+    }
+
+    function renderTable() {
+      const rows = currentJobs
+      if (!rows.length) {
+        historyBody.innerHTML = '<tr><td colspan="8" class="muted">No applied jobs yet.</td></tr>'
+        return
+      }
+      historyBody.innerHTML = rows.map((job) => {
+        const eventId = `events-${job.id}`
+        const selectId = `status-${job.id}`
+        const score = job.score_total == null ? '—' : Number(job.score_total).toFixed(0)
+        const tags = Array.isArray(job.required_skills) ? job.required_skills.slice(0, 4).join(', ') : ''
+        return `
+          <tr data-job-id="${job.id}">
+            <td>
+              <div class="job-title">${escapeHtml(job.title || 'Untitled')}</div>
+              <div class="muted tiny">${escapeHtml(job.platform || '')} ${job.work_mode ? '• ' + escapeHtml(job.work_mode) : ''}</div>
+              <div class="meta">${tags ? `<span class="pill">${escapeHtml(tags)}</span>` : ''}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(job.company || '')}</div>
+              <div class="muted tiny">${escapeHtml(job.location || '')}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(job.resume_name || 'Auto-selected')}</div>
+              <div class="muted tiny">${escapeHtml(getResumeLabel(job) || '')}</div>
+            </td>
+            <td><span class="score">${escapeHtml(score)}</span></td>
+            <td>${job.applied_at ? escapeHtml(job.applied_at) : '<span class="muted">—</span>'}</td>
+            <td>${job.updated_at ? escapeHtml(job.updated_at) : '<span class="muted">—</span>'}</td>
+            <td>
+              <button class="tiny" data-events="${job.id}">View</button>
+              <div class="event-box" id="${eventId}"><div class="muted tiny">Loading...</div></div>
+            </td>
+            <td>
+              <select class="status-select" id="${selectId}" data-status-id="${job.id}">
+                ${STATUS_OPTIONS.map((option) => `<option value="${option}" ${String(job.status || '').toLowerCase() === option ? 'selected' : ''}>${option}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `
+      }).join('')
+
+      historyBody.querySelectorAll('button[data-events]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const id = button.dataset.events
+          const box = document.getElementById(`events-${id}`)
+          if (!box) return
+          if (box.style.display === 'block') {
+            box.style.display = 'none'
+            return
+          }
+          box.style.display = 'block'
+          box.innerHTML = '<div class="muted tiny">Loading...</div>'
+          try {
+            const payload = await fetchJSON(`${API}/jobs/${id}/events?limit=12`)
+            const events = payload.events || []
+            if (!events.length) {
+              box.innerHTML = '<div class="muted tiny">No events yet.</div>'
+              return
+            }
+            box.innerHTML = events.map((event) => `
+              <div class="event-item">
+                <div class="event-top">
+                  <div class="event-type">${escapeHtml(event.event_type)}</div>
+                  <div class="event-time">${escapeHtml(event.created_at || '')}</div>
+                </div>
+                <div class="event-msg">${escapeHtml(event.message || '')}</div>
+              </div>
+            `).join('')
+          } catch (error) {
+            box.innerHTML = `<div class="muted tiny">${escapeHtml(error.message)}</div>`
+          }
+        })
+      })
+
+      historyBody.querySelectorAll('select[data-status-id]').forEach((select) => {
+        select.addEventListener('change', async () => {
+          const id = select.dataset.statusId
+          const nextStatus = select.value
+          select.disabled = true
+          statusLine.textContent = `Updating ${id} to ${nextStatus}...`
+          try {
+            await updateJobStatus(id, nextStatus)
+            toast(`Status updated to ${nextStatus}`)
+            await loadJobs()
+          } catch (error) {
+            toast(error.message)
+            await loadJobs()
+          } finally {
+            select.disabled = false
+          }
+        })
+      })
+    }
+
+    refreshBtn.addEventListener('click', loadJobs)
+    backBtn.addEventListener('click', () => window.location.href = 'index.html')
+
+    loadJobs()
+  </script>
+</body>
+</html>
