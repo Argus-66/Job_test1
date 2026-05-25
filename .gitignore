@@ -26,6 +26,8 @@ data/db/
 data/processing/
 data/resumes/
 data/screenshots/
+backend/data/db/
+backend/sample_resume.docx
 
 dist/
 build/
